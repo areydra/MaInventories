@@ -1,0 +1,71 @@
+export const CREATE_PRODUCTS = `
+CREATE TABLE IF NOT EXISTS products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  productID TEXT NOT NULL DEFAULT '',
+  code TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  imageUri TEXT,
+  costPrice REAL NOT NULL DEFAULT 0,
+  minimumSalePrice REAL NOT NULL DEFAULT 0,
+  stockQuantity REAL NOT NULL DEFAULT 0,
+  stockMinimumQuantity REAL NOT NULL DEFAULT 0,
+  stockValue REAL NOT NULL DEFAULT 0
+);`;
+
+export const CREATE_SUPPLIERS = `
+CREATE TABLE IF NOT EXISTS suppliers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  supplierID TEXT NOT NULL DEFAULT '',
+  name TEXT NOT NULL,
+  location TEXT DEFAULT '',
+  phoneNumber TEXT DEFAULT ''
+);`;
+
+export const CREATE_CUSTOMERS = `
+CREATE TABLE IF NOT EXISTS customers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customerID TEXT NOT NULL DEFAULT '',
+  name TEXT NOT NULL,
+  location TEXT DEFAULT '',
+  phoneNumber TEXT DEFAULT ''
+);`;
+
+export const CREATE_TRANSACTION_PURCHASES = `
+CREATE TABLE IF NOT EXISTS transaction_purchases (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  transactionID TEXT NOT NULL DEFAULT '',
+  date TEXT NOT NULL,
+  note TEXT DEFAULT '',
+  supplierId INTEGER NOT NULL
+);`;
+
+export const CREATE_PURCHASE_ITEMS = `
+CREATE TABLE IF NOT EXISTS purchase_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  purchaseItemID TEXT NOT NULL DEFAULT '',
+  transactionPurchaseId INTEGER NOT NULL,
+  productId INTEGER NOT NULL,
+  quantity REAL NOT NULL DEFAULT 0,
+  costPrice REAL NOT NULL DEFAULT 0,
+  minimumSalePrice REAL NOT NULL DEFAULT 0
+);`;
+
+export const CREATE_TRANSACTION_SALES = `
+CREATE TABLE IF NOT EXISTS transaction_sales (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  transactionID TEXT NOT NULL DEFAULT '',
+  date TEXT NOT NULL,
+  note TEXT DEFAULT '',
+  customerId INTEGER NOT NULL
+);`;
+
+export const CREATE_SALE_ITEMS = `
+CREATE TABLE IF NOT EXISTS sale_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  saleItemID TEXT NOT NULL DEFAULT '',
+  transactionSaleId INTEGER NOT NULL,
+  productId INTEGER NOT NULL,
+  quantity REAL NOT NULL DEFAULT 0,
+  minimumSalePrice REAL NOT NULL DEFAULT 0,
+  customSalePrice REAL NOT NULL DEFAULT 0
+);`;

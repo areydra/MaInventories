@@ -1,0 +1,33 @@
+import * as SQLite from 'expo-sqlite';
+import {
+  CREATE_CUSTOMERS,
+  CREATE_PRODUCTS,
+  CREATE_PURCHASE_ITEMS,
+  CREATE_SALE_ITEMS,
+  CREATE_SUPPLIERS,
+  CREATE_TRANSACTION_PURCHASES,
+  CREATE_TRANSACTION_SALES,
+} from './schema';
+
+let _db: SQLite.SQLiteDatabase | null = null;
+
+export function getDB(): SQLite.SQLiteDatabase {
+  if (!_db) throw new Error('DB not initialized. Call initDB() first.');
+  return _db;
+}
+
+export async function initDB(): Promise<void> {
+  if (_db) return;
+  _db = await SQLite.openDatabaseAsync('mainven.db');
+  await _db.execAsync(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+    ${CREATE_PRODUCTS}
+    ${CREATE_SUPPLIERS}
+    ${CREATE_CUSTOMERS}
+    ${CREATE_TRANSACTION_PURCHASES}
+    ${CREATE_PURCHASE_ITEMS}
+    ${CREATE_TRANSACTION_SALES}
+    ${CREATE_SALE_ITEMS}
+  `);
+}
