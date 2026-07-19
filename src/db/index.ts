@@ -20,6 +20,10 @@ export function getDB(): SQLite.SQLiteDatabase {
 
 export async function closeDB(): Promise<void> {
   if (!_db) return;
+  // Flush WAL frames into the main db file and remove the -wal/-shm sidecar files so a
+  // subsequent raw copy of the db file (e.g. database restore) can't leave a stale WAL
+  // behind that gets replayed against unrelated page contents on next open.
+  await _db.execAsync('PRAGMA wal_checkpoint(TRUNCATE);');
   await _db.closeAsync();
   _db = null;
 }

@@ -20,6 +20,10 @@ async function createBackupFile(): Promise<File> {
   return destFile;
 }
 
+function deleteIfExists(file: File): void {
+  if (file.exists) file.delete();
+}
+
 async function replaceDatabaseFile(pickedUri: string): Promise<void> {
   const pickedFile = new File(pickedUri);
   const header = pickedFile.bytesSync().slice(0, 16);
@@ -31,6 +35,10 @@ async function replaceDatabaseFile(pickedUri: string): Promise<void> {
   // `defaultDatabaseDirectory` is a bare filesystem path, not a `file://` URI — expo-file-system's
   // File/Directory classes require the scheme, so it must be prefixed before use.
   const databaseDirectory = new Directory(`file://${SQLite.defaultDatabaseDirectory}`);
+  // deleteDatabaseAsync only removes the main db file — a leftover -wal/-shm sidecar from the
+  // replaced database would otherwise get replayed against the restored file's unrelated pages.
+  deleteIfExists(new File(databaseDirectory, `${DB_NAME}-wal`));
+  deleteIfExists(new File(databaseDirectory, `${DB_NAME}-shm`));
   await pickedFile.copy(new File(databaseDirectory, DB_NAME));
   await initDB();
 }
