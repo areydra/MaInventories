@@ -9,6 +9,8 @@ import {
   CREATE_TRANSACTION_SALES,
 } from './schema';
 
+export const DB_NAME = 'mainven.db';
+
 let _db: SQLite.SQLiteDatabase | null = null;
 
 export function getDB(): SQLite.SQLiteDatabase {
@@ -16,9 +18,15 @@ export function getDB(): SQLite.SQLiteDatabase {
   return _db;
 }
 
+export async function closeDB(): Promise<void> {
+  if (!_db) return;
+  await _db.closeAsync();
+  _db = null;
+}
+
 export async function initDB(): Promise<void> {
   if (_db) return;
-  _db = await SQLite.openDatabaseAsync('mainven.db');
+  _db = await SQLite.openDatabaseAsync(DB_NAME);
   await _db.execAsync(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
